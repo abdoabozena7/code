@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Abozena Matrix Grid</title>
+
+<style>
+  /* Reset: no white edges */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background:#05050a; overflow: hidden; }
+
+  /* The only element you write in HTML */
+  .background {
+    position: fixed;
+    inset: 0;
+    display: grid;                 /* columns/rows set by JS to fit perfectly */
+    justify-content: center;       /* center the grid within the screen */
+    align-content: center;
+    background: #05050a;
+    font-family: "Courier New", Courier, monospace;
+    user-select: none;
+  }
+
+  /* Every letter cell */
+  .cell {
+    width: 40px;
+    height: 40px;
+    line-height: 40px;             /* perfect vertical centering */
+    text-align: center;
+    font-size: 32px;
+    letter-spacing: 0;
+    color: rgba(0, 150, 255, 0.4);  /* base blue */
+    text-shadow: 0 0 5px rgba(0, 150, 255, 0.5);
+    opacity: 0.2;
+    will-change: color, text-shadow, opacity;
+  }
+
+  /* Animated accents (randomly assigned) */
+  .cell.white   { animation: pulseWhite 4s ease-in-out infinite; }
+  .cell.pink    { animation: pulsePink  5.2s ease-in-out infinite; }
+  .cell.blue    { animation: pulseBlue  3.6s ease-in-out infinite; }
+
+  /* Keyframes similar to your reference */
+  @keyframes pulseWhite {
+    0%, 100% { color: rgba(0,150,255,0.4); text-shadow: 0 0 5px rgba(0,150,255,0.5); }
+    45%      { color: #ffffff; text-shadow: 0 0 10px #fff, 0 0 15px #fff, 0 0 20px #fff; }
+  }
+  @keyframes pulsePink {
+    0%, 100% { color: rgba(0,150,255,0.4); text-shadow: 0 0 5px rgba(0,150,255,0.5); }
+    50%      { color: rgba(255,105,180,1); text-shadow: 0 0 10px rgba(255,105,180,1), 0 0 15px rgba(255,105,180,1); }
+  }
+  @keyframes pulseBlue {
+    0%, 100% { color: rgba(0,150,255,0.4); text-shadow: 0 0 5px rgba(0,150,255,0.5); }
+    35%      { color: rgba(100,200,255,0.9); text-shadow: 0 0 10px rgba(100,200,255,1), 0 0 15px rgba(100,200,255,1); }
+  }
+</style>
+</head>
+<body>
+  <div class="background" id="bg"></div>
+
+<script>
+    // ====== config to match the look ======
+    const WORD = "ABOZENA";    // repeated across the grid
+    const CELL = 30;           // smaller cells for faster rendering
+    const baseDelay = 0.001;    // seconds (reduced for faster animation)
+
+    // Build a snug grid that fills the viewport
+    const bg = document.getElementById('bg');
+    function buildGrid() {
+        bg.innerHTML = ""; // clear on resize
+        const cols = Math.ceil(window.innerWidth  / CELL);
+        const rows = Math.ceil(window.innerHeight / CELL);
+        bg.style.gridTemplateColumns = `repeat(${cols}, ${CELL}px)`;
+        bg.style.gridAutoRows       = `${CELL}px`;
+
+        const total = cols * rows;
+        const fragment = document.createDocumentFragment(); // Use fragment for better performance
+        for (let i = 0; i < total; i++) {
+            const ch = WORD[i % WORD.length];
+            const span = document.createElement('span');
+            span.className = 'cell';
+            span.textContent = ch;
+
+            // Sprinkle more colorful accents:
+            // ~10% white, ~10% pink, ~20% brighter blue, ~10% green, ~10% yellow, rest base blue
+            const r = Math.random();
+            if (r < 0.1) span.classList.add('white');
+            else if (r < 0.2) span.classList.add('pink');
+            else if (r < 0.4) span.classList.add('blue');
+            else if (r < 0.5) span.style.color = 'rgba(255,255,255,0.8)'; // green
+            else if (r < 0.6) span.style.color = 'rgba(255,255,255,0.8)'; // yellow
+
+            // Faster staggered animation timing for a natural twinkle
+            const delay = (Math.random() * 0.2 + (i % 5) * baseDelay).toFixed(2);
+            span.style.animationDelay = `${delay}s`;
+
+            fragment.appendChild(span);
+        }
+        bg.appendChild(fragment);
+    }
+
+    buildGrid();
+    // Rebuild on resize so it always fills edge-to-edge with no gaps
+    window.addEventListener('resize', buildGrid);
+</script>
+</body>
+</html>
